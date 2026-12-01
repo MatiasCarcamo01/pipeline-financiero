@@ -33,6 +33,11 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt
 
+      - name: Ejecutar tests
+        run: |
+          pip install pytest
+          python -m pytest -q
+
       - name: Ejecutar el pipeline ETL
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
