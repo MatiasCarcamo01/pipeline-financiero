@@ -17,6 +17,7 @@ from sqlalchemy.engine import Connection, Engine
 
 logger = logging.getLogger(__name__)
 
+VIEWS_PATH = Path("sql/views.sql")
 SCHEMA_PATH = Path("sql/schema.sql")
 CHUNK_SIZE = 500
 
@@ -43,12 +44,16 @@ def get_engine(database_url: str | None = None) -> Engine:
     return create_engine(url, pool_pre_ping=True, connect_args={"connect_timeout": 15})
 
 
-def init_schema(engine: Engine, schema_path: Path = SCHEMA_PATH) -> None:
-    """Aplica sql/schema.sql (idempotente: usa IF NOT EXISTS)."""
-    sql = Path(schema_path).read_text(encoding="utf-8")
+def init_schema(
+    engine: Engine,
+    schema_path: Path = SCHEMA_PATH,
+    views_path: Path = VIEWS_PATH,
+) -> None:
+    """Aplica el esquema y las vistas analíticas (ambos idempotentes)."""
     with engine.begin() as conn:
-        conn.exec_driver_sql(sql)
-    logger.info("Esquema verificado/creado desde %s", schema_path)
+        for path in (schema_path, views_path):
+            conn.exec_driver_sql(Path(path).read_text(encoding="utf-8"))
+            logger.info("Aplicado %s", path)
 
 
 def _to_records(df: pd.DataFrame) -> list[dict]:
