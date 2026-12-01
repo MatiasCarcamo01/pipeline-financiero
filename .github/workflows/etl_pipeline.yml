@@ -1,0 +1,40 @@
+name: ETL Pipeline
+
+on:
+  schedule:
+    # Lunes a viernes, 22:30 UTC (después del cierre de Wall Street en
+    # horario de invierno y de verano de EE. UU.). El cron de GitHub usa UTC.
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:  # permite ejecutarlo manualmente desde la pestaña Actions
+
+# Evita que dos ejecuciones se solapen escribiendo a la vez.
+concurrency:
+  group: etl-pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: read  # mínimo privilegio: el workflow solo necesita leer el repo
+
+jobs:
+  etl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar el pipeline ETL
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          LOG_LEVEL: INFO
+        run: python -m src.main
