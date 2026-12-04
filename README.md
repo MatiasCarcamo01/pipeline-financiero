@@ -132,7 +132,7 @@ WHERE f.fecha = (SELECT MAX(fecha) FROM fact_precios_diarios WHERE ticker = f.ti
 - La volatilidad se expresa sin anualizar; anualizarla exige elegir 252 o 365 días según el tipo de activo.
 - Aún no hay pruebas automatizadas (`pytest`) para las reglas de calidad y las métricas.
 - No hay alertas activas más allá del aviso de fallo del workflow.
-- Posible evolución: un dashboard (por ejemplo, Metabase o Streamlit) conectado a la base.
+- Capa de consumo (API REST y dashboard interactivo): [finanzas-api-dashboard](https://github.com/MatiasCarcamo01/finanzas-api-dashboard)
 
 ## Autor
 
